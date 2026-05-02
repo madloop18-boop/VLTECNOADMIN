@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>VL TECNO</title>
+<style>
+/* ============================================================
+   RESET + VARIABLES
+============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-0: #000000;
+  --bg-1: #0a0a0a;
+  --bg-2: #141414;
+  --bg-3: #1c1c1c;
+  --bg-4: #262626;
+  --line: #2a2a2a;
+  --line-2: #3a3a3a;
+  --txt: #ffffff;
+  --txt-2: #b8b8b8;
+  --txt-3: #6b6b6b;
+  --orange: #ff6a00;
+  --orange-2: #ff8c33;
+  --orange-glow: rgba(255, 106, 0, 0.4);
+  --orange-soft: rgba(255, 106, 0, 0.12);
+  --orange-line: rgba(255, 106, 0, 0.3);
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 18px;
+  --shadow: 0 8px 24px rgba(0,0,0,0.6);
+  --shadow-orange: 0 6px 24px rgba(255, 106, 0, 0.28);
+  --tap: 0.15s cubic-bezier(.4,0,.2,1);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+body { display: flex; flex-direction: column; }
+
+button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+input, select, textarea { font-family: inherit; font-size: 15px; color: var(--txt); }
+input:focus, select:focus, textarea:focus, button:focus { outline: none; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ============================================================
+   LOGIN
+============================================================ */
+#login {
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at top, #1a0a00 0%, #000 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; z-index: 100;
+}
+#login .logo {
+  width: 96px; height: 96px;
+  background: linear-gradient(135deg, var(--orange), #ff3d00);
+  border-radius: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 32px; letter-spacing: -1px;
+  margin-bottom: 24px; color: #fff;
+  box-shadow: 0 12px 40px var(--orange-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+#login h1 { font-size: 30px; font-weight: 900; letter-spacing: -0.8px; margin-bottom: 4px; }
+#login h1 .o { color: var(--orange); }
+#login .sub { color: var(--txt-3); margin-bottom: 36px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+#login form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+.input-group { position: relative; }
+.input-group input {
+  width: 100%; padding: 16px 16px 16px 48px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: var(--tap);
+}
+.input-group input:focus { border-color: var(--orange); background: var(--bg-3); }
+.input-group .ic {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  color: var(--txt-3); font-size: 18px; pointer-events: none;
+}
+.input-group input:focus + .ic { color: var(--orange); }
+#login button[type="submit"] {
+  margin-top: 8px;
+  background: linear-gradient(135deg, var(--orange), #ff3d00);
+  color: #fff; padding: 16px; border-radius: var(--radius);
+  font-weight: 700; font-size: 16px; letter-spacing: 0.3px;
+  box-shadow: var(--shadow-orange);
+  transition: var(--tap);
+}
+#login button[type="submit"]:active { transform: scale(0.98); }
+#login button[type="submit"]:disabled { opacity: 0.6; }
+#login .err {
+  background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5; padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 13px; text-align: center; display: none;
+}
+#login .err.show { display: block; }
+#login .footer-y { position: absolute; bottom: 24px; color: var(--txt-3); font-size: 11px; letter-spacing: 1px; }
+
+/* ============================================================
+   APP SHELL
+============================================================ */
+#app { display: none; flex-direction: column; height: 100%; width: 100%; }
+#app.active { display: flex; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(180deg, var(--bg-1), rgba(10,10,10,0.85));
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 5;
+}
+.header .brand { display: flex; align-items: center; gap: 10px; }
+.header .brand-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--orange), #ff3d00);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 900; letter-spacing: -0.5px; color: #fff;
+  box-shadow: 0 4px 12px var(--orange-glow);
+}
+.header .brand-name { font-weight: 900; font-size: 15px; letter-spacing: 0.2px; }
+.header .brand-name .o { color: var(--orange); }
+.header .user {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-3); padding: 5px 10px 5px 5px;
+  border-radius: 100px; border: 1px solid var(--line);
+  font-size: 13px;
+}
+.header .user .avatar {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg, var(--orange), #ff3d00);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+}
+.header .user-name { font-weight: 600; }
+.header .role-badge {
+  font-size: 9px; padding: 2px 6px; border-radius: 4px;
+  background: var(--orange-soft); color: var(--orange);
+  text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
+}
+
+/* MAIN */
+.main {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 16px 14px 96px 14px;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-content { display: none; animation: fadeIn 0.25s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.tab-title { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 4px; }
+.tab-sub { color: var(--txt-3); font-size: 13px; margin-bottom: 18px; }
+
+/* TABBAR */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--line);
+  display: flex; padding: 6px 4px;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+.tabbar button {
+  flex: 1; padding: 8px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--txt-3); font-size: 10px; font-weight: 600;
+  border-radius: 10px;
+  transition: var(--tap);
+  position: relative;
+}
+.tabbar button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar button.active { color: var(--orange); }
+.tabbar button.active::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 28px; height: 3px; background: var(--orange);
+  border-radius: 0 0 4px 4px; box-shadow: 0 0 8px var(--orange-glow);
+}
+.tabbar button:active { background: var(--bg-3); }
+
+/* ============================================================
+   CARDS / STATS
+============================================================ */
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  transition: var(--tap);
+}
+.card.glow { border-color: var(--orange-line); }
+.card-title { font-size: 12px; color: var(--txt-3); margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px; }
+.card-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 8px var(--orange-glow); }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px; position: relative; overflow: hidden;
+}
+.stat::after {
+  content: ''; position: absolute; top: -10px; right: -10px;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, var(--orange-soft) 0%, transparent 70%);
+  pointer-events: none;
+}
+.stat .label { font-size: 10px; color: var(--txt-3); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; }
+.stat .value { font-size: 22px; font-weight: 900; margin-top: 6px; letter-spacing: -0.5px; }
+.stat .value.orange { color: var(--orange); }
+.stat .sub { font-size: 11px; color: var(--txt-3); margin-top: 2px; }
+.stat.featured { background: linear-gradient(135deg, var(--orange) 0%, #ff3d00 100%); border: 0; box-shadow: var(--shadow-orange); }
+.stat.featured .label, .stat.featured .sub { color: rgba(255,255,255,0.85); }
+.stat.featured .value { color: #fff; }
+.stat.featured::after { display: none; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: var(--bg-3); color: var(--txt);
+  font-weight: 600; font-size: 14px;
+  border: 1px solid var(--line);
+  transition: var(--tap);
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--orange), #ff3d00);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 4px 14px var(--orange-glow);
+  font-weight: 700;
+}
+.btn-ghost { background: transparent; }
+.btn-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+.btn-block { width: 100%; }
+.btn-sm { padding: 8px 12px; font-size: 13px; }
+
+/* FAB */
+.fab {
+  position: fixed; right: 18px; bottom: calc(84px + env(safe-area-inset-bottom));
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange), #ff3d00);
+  color: #fff; font-size: 28px; font-weight: 300;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 10px 28px var(--orange-glow);
+  z-index: 9; transition: var(--tap);
+}
+.fab:active { transform: scale(0.92); }
+
+/* INPUTS */
+.field { margin-bottom: 12px; }
+.field label {
+  display: block; font-size: 11px; color: var(--txt-2);
+  margin-bottom: 6px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+}
+.field input, .field select, .field textarea {
+  width: 100%; padding: 12px 14px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  transition: var(--tap);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--orange); background: var(--bg-3);
+}
+.field textarea { resize: vertical; min-height: 70px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* SEARCH BAR */
+.search { position: relative; margin-bottom: 14px; }
+.search input {
+  width: 100%; padding: 13px 14px 13px 44px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.search input:focus { border-color: var(--orange); }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--txt-3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* BADGES */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 6px;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.badge-disp { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+.badge-vend { background: rgba(107, 107, 107, 0.2); color: var(--txt-3); }
+.badge-res { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+.badge-orange { background: var(--orange-soft); color: var(--orange); }
+.badge-red { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+.badge-cond-A { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+.badge-cond-B { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+.badge-cond-C { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+.badge-nuevo { background: var(--orange-soft); color: var(--orange); }
+.badge-usado { background: rgba(107, 107, 107, 0.25); color: var(--txt-2); }
+
+/* PRODUCT CARD */
+.prod {
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+  transition: var(--tap);
+}
+.prod:active { background: var(--bg-3); }
+.prod.selected { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 1px var(--orange); }
+.prod-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.prod-name { font-weight: 700; font-size: 15px; line-height: 1.25; }
+.prod-meta { color: var(--txt-3); font-size: 12px; margin-top: 3px; }
+.prod-meta b { color: var(--txt-2); font-weight: 600; }
+.prod-price { color: var(--orange); font-weight: 900; font-size: 16px; white-space: nowrap; }
+.prod-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.prod-actions { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.prod-actions .btn { flex: 1; }
+
+/* FILTERS PILLS */
+.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+.filters::-webkit-scrollbar { display: none; }
+.pill {
+  padding: 7px 14px; border-radius: 100px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  font-size: 12px; font-weight: 600; color: var(--txt-2);
+  white-space: nowrap; transition: var(--tap);
+}
+.pill.active { background: var(--orange); color: #fff; border-color: var(--orange); box-shadow: 0 4px 12px var(--orange-glow); }
+.pill:active { transform: scale(0.95); }
+
+/* MODAL */
+.modal-bg {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: none; align-items: flex-end; justify-content: center;
+  z-index: 50;
+}
+.modal-bg.show { display: flex; animation: fadeBg .2s ease; }
+@keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  width: 100%; max-width: 520px;
+  background: var(--bg-1);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+  max-height: 92vh; overflow-y: auto;
+  border-top: 1px solid var(--line);
+  animation: slideUp .25s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 40px; height: 4px; background: var(--line-2); border-radius: 2px; margin: -6px auto 14px; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modal-title { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-3); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--txt-3);
+}
+
+/* ALERT (toast) */
+#toast {
+  position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  background: var(--bg-3); border: 1px solid var(--line);
+  padding: 11px 18px; border-radius: 100px;
+  font-size: 13px; font-weight: 600;
+  z-index: 200; box-shadow: var(--shadow);
+  display: none; max-width: 90vw; text-align: center;
+}
+#toast.show { display: block; animation: toastIn .3s ease; }
+#toast.ok { border-color: var(--green); color: var(--green); }
+#toast.err { border-color: var(--red); color: #fca5a5; }
+@keyframes toastIn { from { transform: translate(-50%, -10px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+/* LIST ITEM */
+.li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; background: var(--bg-2);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+.li-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--bg-3); display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+.li-icon.orange { background: var(--orange-soft); color: var(--orange); }
+.li-icon.red { background: rgba(239,68,68,0.15); color: #fca5a5; }
+.li-icon.green { background: rgba(34,197,94,0.15); color: var(--green); }
+.li-icon.yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+.li-body { flex: 1; min-width: 0; }
+.li-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li-sub { font-size: 12px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li-right { text-align: right; flex-shrink: 0; }
+.li-right .v { font-weight: 800; font-size: 14px; color: var(--orange); }
+.li-right .s { font-size: 11px; color: var(--txt-3); }
+
+/* EMPTY STATE */
+.empty {
+  text-align: center; padding: 40px 20px; color: var(--txt-3);
+}
+.empty .ico { font-size: 40px; margin-bottom: 10px; opacity: 0.5; }
+.empty .t { font-weight: 700; font-size: 15px; color: var(--txt-2); margin-bottom: 4px; }
+.empty .s { font-size: 13px; }
+
+/* LOADER */
+.loader {
+  display: flex; justify-content: center; padding: 30px;
+}
+.loader .spinner {
+  width: 28px; height: 28px;
+  border: 3px solid var(--line); border-top-color: var(--orange);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* TOGGLE */
+.toggle {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px; background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius); margin-bottom: 12px;
+}
+.toggle-sw {
+  width: 44px; height: 26px; background: var(--bg-4);
+  border-radius: 100px; position: relative; transition: var(--tap);
+  flex-shrink: 0;
+}
+.toggle-sw::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; background: #fff; border-radius: 50%;
+  transition: var(--tap);
+}
+.toggle.on .toggle-sw { background: var(--orange); }
+.toggle.on .toggle-sw::after { left: 21px; }
+.toggle-label { font-weight: 600; font-size: 14px; flex: 1; }
+.toggle-sub { font-size: 12px; color: var(--txt-3); margin-top: 2px; }
+
+/* SECTION DIVIDER */
+.divider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 18px 0 12px;
+}
+.divider .ln { flex: 1; height: 1px; background: var(--line); }
+.divider .tx { font-size: 11px; font-weight: 700; color: var(--txt-3); text-transform: uppercase; letter-spacing: 1px; }
+
+/* SUMMARY */
+.summary {
+  background: linear-gradient(135deg, rgba(255,106,0,0.08), rgba(255,106,0,0.02));
+  border: 1px solid var(--orange-line);
+  border-radius: var(--radius);
+  padding: 14px; margin-bottom: 14px;
+}
+.summary-row {
+  display: flex; justify-content: space-between;
+  padding: 6px 0; font-size: 14px;
+}
+.summary-row.total {
+  margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--orange-line);
+  font-size: 16px; font-weight: 800;
+}
+.summary-row.total .v { color: var(--orange); font-size: 20px; }
+.summary-row .l { color: var(--txt-2); }
+.summary-row .v { font-weight: 700; }
+
+/* MENU OVERLAY */
+.menu-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; z-index: 40; }
+.menu-bg.show { display: block; }
+.menu {
+  position: fixed; top: 60px; right: 12px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px; min-width: 180px;
+  box-shadow: var(--shadow);
+  z-index: 41; display: none;
+}
+.menu.show { display: block; animation: fadeIn .2s ease; }
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500;
+  width: 100%; text-align: left;
+}
+.menu-item:active { background: var(--bg-3); }
+.menu-item.danger { color: #fca5a5; }
+.menu-divider { height: 1px; background: var(--line); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN
+============================================================ -->
+<div id="login">
+  <div class="logo">VL</div>
+  <h1>VL <span class="o">TECNO</span></h1>
+  <div class="sub">Sistema de Gestión</div>
+  <form id="loginForm">
+    <div class="err" id="loginErr"></div>
+    <div class="input-group">
+      <input type="text" id="loginUser" placeholder="Usuario" autocomplete="username" required>
+      <span class="ic">👤</span>
+    </div>
+    <div class="input-group">
+      <input type="password" id="loginPass" placeholder="Contraseña" autocomplete="current-password" required>
+      <span class="ic">🔒</span>
+    </div>
+    <button type="submit" id="loginBtn">Ingresar</button>
+  </form>
+  <div class="footer-y">© 2026 VL TECNO</div>
+</div>
+
+<!-- ============================================================
+     APP
+============================================================ -->
+<div id="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-logo">VL</div>
+      <div class="brand-name">VL <span class="o">TECNO</span></div>
+    </div>
+    <button class="user" id="userBtn">
+      <div class="avatar" id="userAvatar">A</div>
+      <div>
+        <div class="user-name" id="userName">Admin</div>
+        <div class="role-badge" id="userRole">admin</div>
+      </div>
+    </button>
+  </header>
+
+  <main class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="tab-content active" id="tab-dashboard">
+      <h1 class="tab-title">Dashboard</h1>
+      <div class="tab-sub" id="dashDate">—</div>
+
+      <div class="stat-grid" id="dashStats">
+        <div class="stat featured">
+          <div class="label">Ventas Hoy</div>
+          <div class="value" id="ventasHoy">$0</div>
+          <div class="sub" id="ventasHoyCnt">0 ventas</div>
+        </div>
+        <div class="stat">
+          <div class="label">Ganancia Hoy</div>
+          <div class="value orange" id="ganHoy">$0</div>
+          <div class="sub">en operaciones de hoy</div>
+        </div>
+        <div class="stat">
+          <div class="label">Ventas del mes</div>
+          <div class="value" id="ventasMes">$0</div>
+          <div class="sub" id="ganMes">+ $0 ganancia</div>
+        </div>
+        <div class="stat">
+          <div class="label">Stock disponible</div>
+          <div class="value orange" id="stockTotal">0</div>
+          <div class="sub" id="stockBreak">— nuevos / — usados</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Garantías por vencer</div>
+        <div id="dashGarantias"><div class="empty"><div class="t">Sin alertas</div><div class="s">Todas las garantías están vigentes</div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Top deudores</div>
+        <div id="dashDeudores"><div class="empty"><div class="t">Sin deudores</div></div></div>
+      </div>
+    </section>
+
+    <!-- ============ NUEVA VENTA ============ -->
+    <section class="tab-content" id="tab-venta">
+      <h1 class="tab-title">Nueva venta</h1>
+      <div class="tab-sub">Buscá el producto y completá los datos</div>
+
+      <div class="divider"><span class="tx">1. Producto</span><span class="ln"></span></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="ventaBuscar" placeholder="Buscar por IMEI, modelo o marca">
+      </div>
+      <div id="ventaResultados"></div>
+      <div id="ventaProductoSelected"></div>
+
+      <div id="ventaResto" style="display:none;">
+        <div class="divider"><span class="tx">2. Cliente</span><span class="ln"></span></div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="cliBuscar" placeholder="Buscar cliente por nombre o teléfono">
+        </div>
+        <div id="cliResultados"></div>
+        <div id="cliSelected"></div>
+        <div id="cliNuevoForm" style="display:none;">
+          <div class="field"><label>Nombre</label><input type="text" id="cliNombre"></div>
+          <div class="field-row">
+            <div class="field"><label>Teléfono</label><input type="tel" id="cliTel"></div>
+            <div class="field"><label>Email</label><input type="email" id="cliEmail"></div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block" id="cliNuevoToggle" style="margin-bottom:10px;">+ Cliente nuevo</button>
+
+        <div class="divider"><span class="tx">3. Pago y garantía</span><span class="ln"></span></div>
+        <div class="field"><label>Precio de venta</label><input type="number" id="vPrecio" placeholder="0"></div>
+        <div class="field-row">
+          <div class="field"><label>Efectivo</label><input type="number" id="vEfec" placeholder="0" value="0"></div>
+          <div class="field"><label>Transferencia</label><input type="number" id="vTrans" placeholder="0" value="0"></div>
+        </div>
+        <div class="field"><label>Garantía (días)</label><input type="number" id="vGar" placeholder="0" value="0"></div>
+
+        <div class="toggle" id="ppToggle">
+          <div class="toggle-sw"></div>
+          <div>
+            <div class="toggle-label">Recibe celular como parte de pago</div>
+            <div class="toggle-sub">Entra al stock como usado</div>
+          </div>
+        </div>
+
+        <div id="ppForm" style="display:none;">
+          <div class="field-row">
+            <div class="field"><label>IMEI</label><input type="text" id="ppImei"></div>
+            <div class="field"><label>Marca</label><input type="text" id="ppMarca"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Modelo</label><input type="text" id="ppModelo"></div>
+            <div class="field"><label>Condición</label>
+              <select id="ppCond"><option value="A">A - Excelente</option><option value="B" selected>B - Bueno</option><option value="C">C - Regular</option></select>
+            </div>
+          </div>
+          <div class="field"><label>Valor asignado</label><input type="number" id="ppValor" placeholder="0"></div>
+        </div>
+
+        <div class="field"><label>Nota (opcional)</label><textarea id="vNota" rows="2"></textarea></div>
+
+        <div class="summary">
+          <div class="summary-row"><span class="l">Precio de venta</span><span class="v" id="sumPrecio">$0</span></div>
+          <div class="summary-row"><span class="l">Pagado</span><span class="v" id="sumPagado">$0</span></div>
+          <div class="summary-row"><span class="l">Saldo pendiente</span><span class="v" id="sumSaldo">$0</span></div>
+          <div class="summary-row total"><span class="l">Ganancia</span><span class="v" id="sumGanancia">$0</span></div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="ventaConfirmar" style="padding:16px;">✓ Registrar venta</button>
+      </div>
+    </section>
+
+    <!-- ============ STOCK ============ -->
+    <section class="tab-content" id="tab-stock">
+      <h1 class="tab-title">Stock</h1>
+      <div class="tab-sub">Productos disponibles en tienda</div>
+
+      <div class="filters" id="stockTabs">
+        <button class="pill active" data-cat="cel">📱 Celulares</button>
+        <button class="pill" data-cat="acc">🎧 Accesorios</button>
+      </div>
+
+      <div id="stockCelView">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="stockBuscar" placeholder="Buscar IMEI, modelo, marca...">
+        </div>
+        <div class="filters">
+          <button class="pill active" data-f="estado_venta" data-v="">Todos</button>
+          <button class="pill" data-f="estado_venta" data-v="Disponible">Disponibles</button>
+          <button class="pill" data-f="estado_venta" data-v="Vendido">Vendidos</button>
+          <button class="pill" data-f="estado" data-v="Nuevo">Nuevos</button>
+          <button class="pill" data-f="estado" data-v="Usado">Usados</button>
+        </div>
+        <div id="stockCelLista"></div>
+      </div>
+
+      <div id="stockAccView" style="display:none;">
+        <div id="stockAccLista"></div>
+      </div>
+    </section>
+
+    <!-- ============ GARANTÍAS ============ -->
+    <section class="tab-content" id="tab-gar">
+      <h1 class="tab-title">Garantías</h1>
+      <div class="tab-sub">Coberturas activas y vencimientos</div>
+      <div class="filters">
+        <button class="pill active" data-g="todas">Todas</button>
+        <button class="pill" data-g="criticas">Críticas</button>
+        <button class="pill" data-g="vigentes">Vigentes</button>
+        <button class="pill" data-g="vencidas">Vencidas</button>
+      </div>
+      <div id="garLista"></div>
+    </section>
+
+    <!-- ============ PAGOS ============ -->
+    <section class="tab-content" id="tab-pagos">
+      <h1 class="tab-title">Pagos</h1>
+      <div class="tab-sub">Clientes con saldo pendiente</div>
+      <div id="pagosLista"></div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" style="display:none;">+</button>
+
+  <!-- TABBAR -->
+  <nav class="tabbar">
+    <button class="active" data-tab="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Inicio
+    </button>
+    <button data-tab="venta">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Venta
+    </button>
+    <button data-tab="stock">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      Stock
+    </button>
+    <button data-tab="gar">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Garantías
+    </button>
+    <button data-tab="pagos">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Pagos
+    </button>
+  </nav>
+
+</div>
+
+<!-- USER MENU -->
+<div class="menu-bg" id="menuBg"></div>
+<div class="menu" id="userMenu">
+  <button class="menu-item" id="menuPass">🔑 Cambiar contraseña</button>
+  <button class="menu-item" id="menuUsuarios" style="display:none;">👥 Usuarios</button>
+  <button class="menu-item" id="menuConfig" style="display:none;">⚙️ Configuración</button>
+  <button class="menu-item" id="menuLeads" style="display:none;">🌐 Leads web</button>
+  <div class="menu-divider"></div>
+  <button class="menu-item danger" id="menuLogout">🚪 Cerrar sesión</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Título</div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// API CLIENT
+// ============================================================
+const API_URL = '<?= ScriptApp.getService().getUrl() ?>';
+let SESSION = null;
+
+async function api(action, data) {
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      mode: 'cors',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, data: data || {}, token: SESSION ? SESSION.token : '' })
+    });
+    const j = await res.json();
+    if (!j.ok && j.code === 'AUTH') { logout(); }
+    return j;
+  } catch(e) {
+    return { ok: false, error: 'Error de conexión' };
+  }
+}
+
+// ============================================================
+// HELPERS UI
+// ============================================================
+const $ = (sel, ctx) => (ctx || document).querySelector(sel);
+const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
+const fmt$ = (n) => '$' + (Math.round(Number(n)||0)).toLocaleString('es-AR');
+const escape = (s) => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg, kind = '') {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = kind ? kind + ' show' : 'show';
+  setTimeout(() => el.className = '', 2500);
+}
+
+function modalOpen(title, html) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = html;
+  $('#modalBg').classList.add('show');
+}
+function modalClose() { $('#modalBg').classList.remove('show'); }
+$('#modalClose').onclick = modalClose;
+$('#modalBg').onclick = (e) => { if (e.target.id === 'modalBg') modalClose(); };
+
+function loader(target) { target.innerHTML = '<div class="loader"><div class="spinner"></div></div>'; }
+function empty(target, t, s) { target.innerHTML = `<div class="empty"><div class="t">${t}</div><div class="s">${s||''}</div></div>`; }
+
+// ============================================================
+// SESSION
+// ============================================================
+function saveSession(s) { SESSION = s; localStorage.setItem('vl_sess', JSON.stringify(s)); }
+function loadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem('vl_sess'));
+    if (s && s.expira > Date.now()) { SESSION = s; return true; }
+  } catch(e) {}
+  return false;
+}
+function clearSession() { SESSION = null; localStorage.removeItem('vl_sess'); }
+
+function showApp() {
+  $('#login').style.display = 'none';
+  $('#app').classList.add('active');
+  $('#userName').textContent = SESSION.nombre || SESSION.usuario;
+  $('#userAvatar').textContent = (SESSION.nombre || SESSION.usuario).charAt(0).toUpperCase();
+  $('#userRole').textContent = SESSION.rol;
+  if (SESSION.rol === 'admin') {
+    $('#menuUsuarios').style.display = 'flex';
+    $('#menuConfig').style.display = 'flex';
+    $('#menuLeads').style.display = 'flex';
+  }
+  loadDashboard();
+}
+function showLogin() {
+  $('#login').style.display = 'flex';
+  $('#app').classList.remove('active');
+}
+
+async function logout() {
+  if (SESSION) await api('logout');
+  clearSession();
+  showLogin();
+}
+
+// LOGIN HANDLER
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $('#loginBtn'); const err = $('#loginErr');
+  err.classList.remove('show');
+  btn.disabled = true; btn.textContent = 'Ingresando...';
+  const r = await api('login', { usuario: $('#loginUser').value, password: $('#loginPass').value });
+  btn.disabled = false; btn.textContent = 'Ingresar';
+  if (r.ok) { saveSession(r.session); showApp(); }
+  else { err.textContent = r.error || 'Error'; err.classList.add('show'); }
+};
+
+// USER MENU
+$('#userBtn').onclick = () => { $('#userMenu').classList.add('show'); $('#menuBg').classList.add('show'); };
+$('#menuBg').onclick = () => { $('#userMenu').classList.remove('show'); $('#menuBg').classList.remove('show'); };
+$('#menuLogout').onclick = () => { logout(); };
+$('#menuPass').onclick = () => {
+  $('#userMenu').classList.remove('show'); $('#menuBg').classList.remove('show');
+  modalOpen('Cambiar contraseña', `
+    <div class="field"><label>Nueva contraseña</label><input type="password" id="newPass1"></div>
+    <div class="field"><label>Repetir</label><input type="password" id="newPass2"></div>
+    <button class="btn btn-primary btn-block" id="passSave">Guardar</button>
+  `);
+  $('#passSave').onclick = async () => {
+    const p1 = $('#newPass1').value, p2 = $('#newPass2').value;
+    if (p1.length < 4) return toast('Mínimo 4 caracteres', 'err');
+    if (p1 !== p2) return toast('No coinciden', 'err');
+    const r = await api('usuario_pass', { password: p1 });
+    if (r.ok) { toast('Contraseña actualizada', 'ok'); modalClose(); }
+    else toast(r.error, 'err');
+  };
+};
+$('#menuUsuarios').onclick = () => {
+  $('#userMenu').classList.remove('show'); $('#menuBg').classList.remove('show');
+  abrirUsuarios();
+};
+$('#menuConfig').onclick = () => {
+  $('#userMenu').classList.remove('show'); $('#menuBg').classList.remove('show');
+  abrirConfig();
+};
+$('#menuLeads').onclick = () => {
+  $('#userMenu').classList.remove('show'); $('#menuBg').classList.remove('show');
+  abrirLeads();
+};
+
+// ============================================================
+// TABS
+// ============================================================
+$$('.tabbar button').forEach(btn => {
+  btn.onclick = () => {
+    $$('.tabbar button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $$('.tab-content').forEach(t => t.classList.remove('active'));
+    const tab = btn.dataset.tab;
+    $('#tab-' + tab).classList.add('active');
+    $('#fab').style.display = (tab === 'stock') ? 'flex' : 'none';
+    if (tab === 'dashboard') loadDashboard();
+    if (tab === 'venta') resetVenta();
+    if (tab === 'stock') loadStock();
+    if (tab === 'gar') loadGarantias();
+    if (tab === 'pagos') loadPagos();
+  };
+});
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+async function loadDashboard() {
+  const hoy = new Date();
+  $('#dashDate').textContent = hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const r = await api('dashboard');
+  if (!r.ok) return toast(r.error, 'err');
+  const d = r.data;
+  $('#ventasHoy').textContent = fmt$(d.ventas_hoy);
+  $('#ganHoy').textContent = fmt$(d.ganancia_hoy);
+  $('#ventasMes').textContent = fmt$(d.ventas_mes);
+  $('#ganMes').textContent = '+ ' + fmt$(d.ganancia_mes) + ' ganancia';
+  $('#stockTotal').textContent = d.stock_disponible;
+  $('#stockBreak').textContent = `${d.stock_nuevo} nuevos / ${d.stock_usado} usados`;
+
+  // Garantías
+  if (d.alertas_garantia.length === 0) {
+    $('#dashGarantias').innerHTML = '<div class="empty"><div class="t">Todo en orden</div><div class="s">Sin garantías por vencer</div></div>';
+  } else {
+    $('#dashGarantias').innerHTML = d.alertas_garantia.map(a => `
+      <div class="li">
+        <div class="li-icon ${a.dias_restantes <= 3 ? 'red' : 'yellow'}">🛡</div>
+        <div class="li-body">
+          <div class="li-title">${escape(a.cliente)}</div>
+          <div class="li-sub">${escape(a.producto)}</div>
+        </div>
+        <div class="li-right">
+          <div class="v" style="color:${a.dias_restantes <= 3 ? '#fca5a5' : '#eab308'}">${a.dias_restantes}d</div>
+          <div class="s">${a.vence}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Deudores
+  if (d.top_deudores.length === 0) {
+    $('#dashDeudores').innerHTML = '<div class="empty"><div class="t">Sin deudores</div></div>';
+  } else {
+    $('#dashDeudores').innerHTML = d.top_deudores.map(x => `
+      <div class="li">
+        <div class="li-icon orange">$</div>
+        <div class="li-body">
+          <div class="li-title">${escape(x.cliente)}</div>
+          <div class="li-sub">${escape(x.tel||'')} · ${x.id_venta}</div>
+        </div>
+        <div class="li-right"><div class="v">${fmt$(x.saldo)}</div></div>
+      </div>
+    `).join('');
+  }
+}
+
+// ============================================================
+// NUEVA VENTA
+// ============================================================
+let ventaState = { producto: null, cliente: null, partePago: false };
+
+function resetVenta() {
+  ventaState = { producto: null, cliente: null, partePago: false };
+  $('#ventaBuscar').value = '';
+  $('#ventaResultados').innerHTML = '';
+  $('#ventaProductoSelected').innerHTML = '';
+  $('#ventaResto').style.display = 'none';
+  $('#cliBuscar').value = '';
+  $('#cliResultados').innerHTML = '';
+  $('#cliSelected').innerHTML = '';
+  $('#cliNuevoForm').style.display = 'none';
+  $('#cliNuevoToggle').textContent = '+ Cliente nuevo';
+  ['vPrecio','vEfec','vTrans','vGar','vNota','ppImei','ppMarca','ppModelo','ppValor','cliNombre','cliTel','cliEmail'].forEach(id => { if($('#'+id)) $('#'+id).value = id === 'vEfec' || id === 'vTrans' || id === 'vGar' ? '0' : ''; });
+  $('#ppToggle').classList.remove('on');
+  $('#ppForm').style.display = 'none';
+  actualizarSummary();
+}
+
+let buscarTimer;
+$('#ventaBuscar').oninput = (e) => {
+  clearTimeout(buscarTimer);
+  buscarTimer = setTimeout(async () => {
+    const q = e.target.value.trim();
+    if (q.length < 2) { $('#ventaResultados').innerHTML = ''; return; }
+    const r = await api('stock_cel_buscar', { q });
+    if (!r.ok || !r.data.length) { $('#ventaResultados').innerHTML = '<div class="empty"><div class="t">Sin resultados</div></div>'; return; }
+    $('#ventaResultados').innerHTML = r.data.map(p => `
+      <div class="prod" data-imei="${escape(p.imei)}" data-row="${p._row}">
+        <div class="prod-row">
+          <div>
+            <div class="prod-name">${escape(p.marca)} ${escape(p.modelo)}</div>
+            <div class="prod-meta">IMEI: ${escape(p.imei)} · ${escape(p.color||'')} ${escape(p.almacenamiento||'')}</div>
+          </div>
+          <div class="prod-price">${fmt$(p.precio_venta)}</div>
+        </div>
+        <div class="prod-badges">
+          <span class="badge badge-${p.estado === 'Nuevo' ? 'nuevo' : 'usado'}">${escape(p.estado)}</span>
+          ${p.condicion ? `<span class="badge badge-cond-${p.condicion}">Cond. ${p.condicion}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+    $$('#ventaResultados .prod').forEach(el => el.onclick = () => seleccionarProducto(r.data.find(x => String(x.imei) === el.dataset.imei)));
+  }, 250);
+};
+
+function seleccionarProducto(p) {
+  ventaState.producto = { tipo: 'celular', imei: p.imei, _row: p._row, precio_venta: p.precio_venta, precio_compra: p.precio_compra, desc: `${p.marca} ${p.modelo}` };
+  $('#ventaResultados').innerHTML = '';
+  $('#ventaBuscar').value = '';
+  $('#ventaProductoSelected').innerHTML = `
+    <div class="prod selected">
+      <div class="prod-row">
+        <div>
+          <div class="prod-name">${escape(p.marca)} ${escape(p.modelo)}</div>
+          <div class="prod-meta">IMEI: ${escape(p.imei)} · ${escape(p.color||'')} ${escape(p.almacenamiento||'')}</div>
+        </div>
+        <div class="prod-price">${fmt$(p.precio_venta)}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="resetVenta()">Cambiar producto</button>
+    </div>
+  `;
+  $('#vPrecio').value = p.precio_venta;
+  $('#ventaResto').style.display = 'block';
+  actualizarSummary();
+}
+
+// Cliente: buscar
+let cliTimer;
+$('#cliBuscar').oninput = (e) => {
+  clearTimeout(cliTimer);
+  cliTimer = setTimeout(async () => {
+    const q = e.target.value.trim();
+    if (q.length < 2) { $('#cliResultados').innerHTML = ''; return; }
+    const r = await api('clientes_buscar', { q });
+    if (!r.ok || !r.data.length) { $('#cliResultados').innerHTML = ''; return; }
+    $('#cliResultados').innerHTML = r.data.map(c => `
+      <div class="li" data-id="${escape(c.id)}" style="cursor:pointer;">
+        <div class="li-icon orange">${escape((c.nombre||'?').charAt(0).toUpperCase())}</div>
+        <div class="li-body">
+          <div class="li-title">${escape(c.nombre)}</div>
+          <div class="li-sub">${escape(c.tel||'')}</div>
+        </div>
+      </div>
+    `).join('');
+    $$('#cliResultados .li').forEach(el => el.onclick = () => {
+      const c = r.data.find(x => x.id === el.dataset.id);
+      ventaState.cliente = { id: c.id, nombre: c.nombre, tel: c.tel };
+      $('#cliResultados').innerHTML = '';
+      $('#cliBuscar').value = '';
+      $('#cliSelected').innerHTML = `<div class="prod selected"><div class="prod-name">${escape(c.nombre)}</div><div class="prod-meta">${escape(c.tel||'')}</div><button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="quitarCliente()">Cambiar cliente</button></div>`;
+      $('#cliNuevoForm').style.display = 'none';
+      $('#cliNuevoToggle').textContent = '+ Cliente nuevo';
+    });
+  }, 250);
+};
+
+function quitarCliente() { ventaState.cliente = null; $('#cliSelected').innerHTML = ''; }
+
+$('#cliNuevoToggle').onclick = () => {
+  const f = $('#cliNuevoForm');
+  if (f.style.display === 'none') { f.style.display = 'block'; $('#cliNuevoToggle').textContent = '− Cancelar'; }
+  else { f.style.display = 'none'; $('#cliNuevoToggle').textContent = '+ Cliente nuevo'; }
+};
+
+// Parte de pago
+$('#ppToggle').onclick = () => {
+  $('#ppToggle').classList.toggle('on');
+  ventaState.partePago = $('#ppToggle').classList.contains('on');
+  $('#ppForm').style.display = ventaState.partePago ? 'block' : 'none';
+  actualizarSummary();
+};
+
+// Recalcular summary
+['vPrecio','vEfec','vTrans','ppValor'].forEach(id => $('#'+id).addEventListener('input', actualizarSummary));
+
+function actualizarSummary() {
+  const precio = Number($('#vPrecio').value) || 0;
+  const efec = Number($('#vEfec').value) || 0;
+  const trans = Number($('#vTrans').value) || 0;
+  const pp = ventaState.partePago ? (Number($('#ppValor').value) || 0) : 0;
+  const pagado = efec + trans + pp;
+  const saldo = Math.max(0, precio - pagado);
+  const compra = ventaState.producto ? Number(ventaState.producto.precio_compra) || 0 : 0;
+  const ganancia = precio - compra;
+  $('#sumPrecio').textContent = fmt$(precio);
+  $('#sumPagado').textContent = fmt$(pagado);
+  $('#sumSaldo').textContent = fmt$(saldo);
+  $('#sumSaldo').style.color = saldo > 0 ? '#fca5a5' : 'var(--green)';
+  $('#sumGanancia').textContent = fmt$(ganancia);
+}
+
+$('#ventaConfirmar').onclick = async () => {
+  if (!ventaState.producto) return toast('Falta producto', 'err');
+  let cliente = ventaState.cliente;
+  if (!cliente) {
+    const nombre = $('#cliNombre').value.trim();
+    if (!nombre) return toast('Falta cliente', 'err');
+    cliente = { nombre, tel: $('#cliTel').value.trim(), email: $('#cliEmail').value.trim() };
+  }
+  const precio = Number($('#vPrecio').value) || 0;
+  if (precio <= 0) return toast('Precio inválido', 'err');
+  const data = {
+    cliente,
+    producto: { tipo: ventaState.producto.tipo, imei: ventaState.producto.imei },
+    precio_venta: precio,
+    monto_efectivo: Number($('#vEfec').value) || 0,
+    monto_transfer: Number($('#vTrans').value) || 0,
+    garantia_dias: Number($('#vGar').value) || 0,
+    nota: $('#vNota').value.trim()
+  };
+  if (ventaState.partePago) {
+    data.parte_pago = {
+      imei: $('#ppImei').value.trim(),
+      marca: $('#ppMarca').value.trim(),
+      modelo: $('#ppModelo').value.trim(),
+      condicion: $('#ppCond').value,
+      valor_asignado: Number($('#ppValor').value) || 0
+    };
+    if (!data.parte_pago.imei || !data.parte_pago.modelo) return toast('Faltan datos de parte de pago', 'err');
+  }
+  $('#ventaConfirmar').disabled = true; $('#ventaConfirmar').textContent = 'Procesando...';
+  const r = await api('venta_nueva', data);
+  $('#ventaConfirmar').disabled = false; $('#ventaConfirmar').textContent = '✓ Registrar venta';
+  if (r.ok) {
+    toast('✓ Venta ' + r.data.id + ' registrada', 'ok');
+    resetVenta();
+    setTimeout(() => $$('.tabbar button')[0].click(), 800);
+  } else toast(r.error, 'err');
+};
+
+// ============================================================
+// STOCK
+// ============================================================
+let stockCat = 'cel';
+let stockFilter = { campo: '', valor: '' };
+let stockData = [];
+
+$$('#stockTabs .pill').forEach(p => p.onclick = () => {
+  $$('#stockTabs .pill').forEach(x => x.classList.remove('active'));
+  p.classList.add('active');
+  stockCat = p.dataset.cat;
+  $('#stockCelView').style.display = stockCat === 'cel' ? 'block' : 'none';
+  $('#stockAccView').style.display = stockCat === 'acc' ? 'block' : 'none';
+  loadStock();
+});
+
+$$('#tab-stock .pill[data-f]').forEach(p => p.onclick = () => {
+  $$('#tab-stock .pill[data-f]').forEach(x => x.classList.remove('active'));
+  p.classList.add('active');
+  stockFilter = { campo: p.dataset.f, valor: p.dataset.v };
+  renderStockCel();
+});
+
+let stockSearchTimer;
+$('#stockBuscar').oninput = (e) => {
+  clearTimeout(stockSearchTimer);
+  stockSearchTimer = setTimeout(() => renderStockCel(e.target.value.trim().toLowerCase()), 200);
+};
+
+async function loadStock() {
+  if (stockCat === 'cel') {
+    loader($('#stockCelLista'));
+    const r = await api('stock_cel_list', {});
+    stockData = r.ok ? r.data : [];
+    renderStockCel();
+  } else {
+    loader($('#stockAccLista'));
+    const r = await api('stock_acc_list', {});
+    renderStockAcc(r.ok ? r.data : []);
+  }
+}
+
+function renderStockCel(q = '') {
+  let lista = stockData;
+  if (stockFilter.campo && stockFilter.valor) lista = lista.filter(p => p[stockFilter.campo] === stockFilter.valor);
+  if (q) lista = lista.filter(p => `${p.imei} ${p.marca} ${p.modelo}`.toLowerCase().includes(q));
+  if (!lista.length) return empty($('#stockCelLista'), 'Sin productos', 'No hay items con esos filtros');
+  $('#stockCelLista').innerHTML = lista.map(p => `
+    <div class="prod">
+      <div class="prod-row">
+        <div>
+          <div class="prod-name">${escape(p.marca)} ${escape(p.modelo)}</div>
+          <div class="prod-meta">IMEI: ${escape(p.imei||'-')}</div>
+          <div class="prod-meta">${escape(p.color||'')} ${escape(p.almacenamiento||'')} · ${escape(p.proveedor||'-')}</div>
+        </div>
+        <div>
+          <div class="prod-price">${fmt$(p.precio_venta)}</div>
+          ${SESSION.rol==='admin' ? `<div class="prod-meta" style="text-align:right;margin-top:2px;">c: ${fmt$(p.precio_compra)}</div>` : ''}
+        </div>
+      </div>
+      <div class="prod-badges">
+        <span class="badge badge-${p.estado_venta === 'Disponible' ? 'disp' : (p.estado_venta === 'Vendido' ? 'vend' : 'res')}">${escape(p.estado_venta)}</span>
+        <span class="badge badge-${p.estado === 'Nuevo' ? 'nuevo' : 'usado'}">${escape(p.estado)}</span>
+        ${p.condicion ? `<span class="badge badge-cond-${p.condicion}">Cond. ${p.condicion}</span>` : ''}
+      </div>
+      <div class="prod-actions">
+        <button class="btn btn-sm" onclick='abrirEditarProd(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Editar</button>
+        ${SESSION.rol==='admin' ? `<button class="btn btn-sm btn-danger" onclick="eliminarProd(${p._row}, '${escape(p.marca)} ${escape(p.modelo)}')">Eliminar</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderStockAcc(lista) {
+  if (!lista.length) return empty($('#stockAccLista'), 'Sin accesorios', 'Agregá uno con el botón +');
+  $('#stockAccLista').innerHTML = lista.map(p => `
+    <div class="prod">
+      <div class="prod-row">
+        <div>
+          <div class="prod-name">${escape(p.nombre)}</div>
+          <div class="prod-meta">${escape(p.categoria||'')} · ${escape(p.marca||'')}</div>
+          <div class="prod-meta">Stock: <b>${p.stock}</b></div>
+        </div>
+        <div class="prod-price">${fmt$(p.precio_venta)}</div>
+      </div>
+      <div class="prod-actions">
+        <button class="btn btn-sm" onclick='abrirEditarAcc(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Editar</button>
+        ${SESSION.rol==='admin' ? `<button class="btn btn-sm btn-danger" onclick="eliminarAcc(${p._row}, '${escape(p.nombre)}')">Eliminar</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// FAB → agregar
+$('#fab').onclick = () => {
+  if (stockCat === 'cel') abrirNuevoCel();
+  else abrirNuevoAcc();
+};
+
+function abrirNuevoCel() {
+  modalOpen('Nuevo celular', `
+    <div class="field-row">
+      <div class="field"><label>IMEI</label><input type="text" id="fImei"></div>
+      <div class="field"><label>Estado</label><select id="fEstado"><option>Nuevo</option><option>Usado</option></select></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Marca</label><input type="text" id="fMarca"></div>
+      <div class="field"><label>Modelo</label><input type="text" id="fModelo"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Color</label><input type="text" id="fColor"></div>
+      <div class="field"><label>Almacenam.</label><input type="text" id="fAlm" placeholder="128GB"></div>
+    </div>
+    <div class="field"><label>Condición (si es usado)</label><select id="fCond"><option value=""></option><option>A</option><option>B</option><option>C</option></select></div>
+    <div class="field-row">
+      <div class="field"><label>Precio compra</label><input type="number" id="fPC"></div>
+      <div class="field"><label>Precio venta</label><input type="number" id="fPV"></div>
+    </div>
+    <div class="field"><label>Proveedor</label><input type="text" id="fProv"></div>
+    <div class="field"><label>Nota</label><textarea id="fNota" rows="2"></textarea></div>
+    <button class="btn btn-primary btn-block" id="fSave">Guardar</button>
+  `);
+  $('#fSave').onclick = async () => {
+    const data = {
+      imei: $('#fImei').value.trim(), marca: $('#fMarca').value.trim(), modelo: $('#fModelo').value.trim(),
+      color: $('#fColor').value.trim(), almacenamiento: $('#fAlm').value.trim(),
+      estado: $('#fEstado').value, condicion: $('#fCond').value,
+      precio_compra: Number($('#fPC').value) || 0, precio_venta: Number($('#fPV').value) || 0,
+      proveedor: $('#fProv').value.trim(), nota: $('#fNota').value.trim()
+    };
+    if (!data.marca || !data.modelo) return toast('Faltan datos', 'err');
+    const r = await api('stock_cel_add', data);
+    if (r.ok) { toast('Producto agregado', 'ok'); modalClose(); loadStock(); }
+    else toast(r.error, 'err');
+  };
+}
+
+function abrirEditarProd(p) {
+  modalOpen('Editar producto', `
+    <div class="field-row">
+      <div class="field"><label>IMEI</label><input type="text" id="fImei" value="${escape(p.imei)}"></div>
+      <div class="field"><label>Estado</label><select id="fEstado"><option ${p.estado==='Nuevo'?'selected':''}>Nuevo</option><option ${p.estado==='Usado'?'selected':''}>Usado</option></select></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Marca</label><input type="text" id="fMarca" value="${escape(p.marca)}"></div>
+      <div class="field"><label>Modelo</label><input type="text" id="fModelo" value="${escape(p.modelo)}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Color</label><input type="text" id="fColor" value="${escape(p.color||'')}"></div>
+      <div class="field"><label>Almacenam.</label><input type="text" id="fAlm" value="${escape(p.almacenamiento||'')}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Precio compra</label><input type="number" id="fPC" value="${p.precio_compra}"></div>
+      <div class="field"><label>Precio venta</label><input type="number" id="fPV" value="${p.precio_venta}"></div>
+    </div>
+    <div class="field"><label>Estado venta</label>
+      <select id="fEV"><option ${p.estado_venta==='Disponible'?'selected':''}>Disponible</option><option ${p.estado_venta==='Reservado'?'selected':''}>Reservado</option><option ${p.estado_venta==='Vendido'?'selected':''}>Vendido</option></select>
+    </div>
+    <button class="btn btn-primary btn-block" id="fSave">Guardar cambios</button>
+  `);
+  $('#fSave').onclick = async () => {
+    const data = {
+      _row: p._row,
+      imei: $('#fImei').value, marca: $('#fMarca').value, modelo: $('#fModelo').value,
+      color: $('#fColor').value, almacenamiento: $('#fAlm').value,
+      estado: $('#fEstado').value, estado_venta: $('#fEV').value,
+      precio_compra: Number($('#fPC').value) || 0, precio_venta: Number($('#fPV').value) || 0
+    };
+    const r = await api('stock_cel_edit', data);
+    if (r.ok) { toast('Actualizado', 'ok'); modalClose(); loadStock(); }
+    else toast(r.error, 'err');
+  };
+}
+
+async function eliminarProd(row, nombre) {
+  if (!confirm(`¿Eliminar "${nombre}"?`)) return;
+  const r = await api('stock_cel_delete', { _row: row });
+  if (r.ok) { toast('Eliminado', 'ok'); loadStock(); }
+  else toast(r.error, 'err');
+}
+
+function abrirNuevoAcc() {
+  modalOpen('Nuevo accesorio', `
+    <div class="field"><label>Categoría</label><input type="text" id="fCat" placeholder="Cargador, funda..."></div>
+    <div class="field"><label>Nombre</label><input type="text" id="fNombre"></div>
+    <div class="field"><label>Marca</label><input type="text" id="fMarca"></div>
+    <div class="field-row-3">
+      <div class="field"><label>Compra</label><input type="number" id="fPC"></div>
+      <div class="field"><label>Venta</label><input type="number" id="fPV"></div>
+      <div class="field"><label>Stock</label><input type="number" id="fStock" value="1"></div>
+    </div>
+    <div class="field"><label>Proveedor</label><input type="text" id="fProv"></div>
+    <button class="btn btn-primary btn-block" id="fSave">Guardar</button>
+  `);
+  $('#fSave').onclick = async () => {
+    const data = {
+      categoria: $('#fCat').value, nombre: $('#fNombre').value, marca: $('#fMarca').value,
+      precio_compra: Number($('#fPC').value)||0, precio_venta: Number($('#fPV').value)||0,
+      stock: Number($('#fStock').value)||0, proveedor: $('#fProv').value
+    };
+    if (!data.nombre) return toast('Falta nombre', 'err');
+    const r = await api('stock_acc_add', data);
+    if (r.ok) { toast('Agregado', 'ok'); modalClose(); loadStock(); }
+    else toast(r.error, 'err');
+  };
+}
+
+function abrirEditarAcc(p) {
+  modalOpen('Editar accesorio', `
+    <div class="field"><label>Categoría</label><input type="text" id="fCat" value="${escape(p.categoria||'')}"></div>
+    <div class="field"><label>Nombre</label><input type="text" id="fNombre" value="${escape(p.nombre)}"></div>
+    <div class="field"><label>Marca</label><input type="text" id="fMarca" value="${escape(p.marca||'')}"></div>
+    <div class="field-row-3">
+      <div class="field"><label>Compra</label><input type="number" id="fPC" value="${p.precio_compra}"></div>
+      <div class="field"><label>Venta</label><input type="number" id="fPV" value="${p.precio_venta}"></div>
+      <div class="field"><label>Stock</label><input type="number" id="fStock" value="${p.stock}"></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="fSave">Guardar cambios</button>
+  `);
+  $('#fSave').onclick = async () => {
+    const r = await api('stock_acc_edit', {
+      _row: p._row, categoria: $('#fCat').value, nombre: $('#fNombre').value, marca: $('#fMarca').value,
+      precio_compra: Number($('#fPC').value)||0, precio_venta: Number($('#fPV').value)||0, stock: Number($('#fStock').value)||0
+    });
+    if (r.ok) { toast('Actualizado', 'ok'); modalClose(); loadStock(); }
+    else toast(r.error, 'err');
+  };
+}
+
+async function eliminarAcc(row, nombre) {
+  if (!confirm(`¿Eliminar "${nombre}"?`)) return;
+  const r = await api('stock_acc_delete', { _row: row });
+  if (r.ok) { toast('Eliminado', 'ok'); loadStock(); }
+  else toast(r.error, 'err');
+}
+
+// ============================================================
+// GARANTÍAS
+// ============================================================
+let garFilter = 'todas';
+let garData = [];
+
+$$('#tab-gar .pill').forEach(p => p.onclick = () => {
+  $$('#tab-gar .pill').forEach(x => x.classList.remove('active'));
+  p.classList.add('active');
+  garFilter = p.dataset.g;
+  renderGar();
+});
+
+async function loadGarantias() {
+  loader($('#garLista'));
+  const r = await api('garantias_list');
+  garData = r.ok ? r.data : [];
+  renderGar();
+}
+
+function renderGar() {
+  let lista = garData;
+  if (garFilter === 'criticas') lista = lista.filter(g => g.estado === 'Crítica' || g.estado === 'Por vencer');
+  if (garFilter === 'vigentes') lista = lista.filter(g => g.estado === 'Vigente');
+  if (garFilter === 'vencidas') lista = lista.filter(g => g.estado === 'Vencida');
+  if (!lista.length) return empty($('#garLista'), 'Sin garantías', '');
+  $('#garLista').innerHTML = lista.map(g => {
+    const colorClass = g.estado === 'Vencida' ? 'red' : (g.estado === 'Crítica' ? 'red' : (g.estado === 'Por vencer' ? 'yellow' : 'green'));
+    return `
+      <div class="prod">
+        <div class="prod-row">
+          <div>
+            <div class="prod-name">${escape(g.cliente)}</div>
+            <div class="prod-meta">${escape(g.producto)}</div>
+            <div class="prod-meta">IMEI: ${escape(g.imei||'-')} · Vendido: ${g.fecha_venta}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="prod-price" style="color:${colorClass==='red'?'#fca5a5':(colorClass==='yellow'?'#eab308':'#22c55e')};">${g.dias_restantes < 0 ? Math.abs(g.dias_restantes)+'d' : g.dias_restantes+'d'}</div>
+            <div class="prod-meta">${g.dias_restantes < 0 ? 'venció hace' : 'restantes'}</div>
+          </div>
+        </div>
+        <div class="prod-badges">
+          <span class="badge badge-${colorClass==='red'?'red':(colorClass==='yellow'?'orange':'disp')}">${g.estado}</span>
+          <span class="badge badge-vend">vence ${g.vence}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================
+// PAGOS
+// ============================================================
+async function loadPagos() {
+  loader($('#pagosLista'));
+  const r = await api('pagos_list');
+  if (!r.ok || !r.data.length) return empty($('#pagosLista'), 'Sin deudores', 'Ninguna venta tiene saldo pendiente');
+  $('#pagosLista').innerHTML = r.data.map(v => `
+    <div class="prod">
+      <div class="prod-row">
+        <div>
+          <div class="prod-name">${escape(v.cliente)}</div>
+          <div class="prod-meta">${escape(v.producto)}</div>
+          <div class="prod-meta">${escape(v.tel||'')} · ${v.id_venta} · ${v.fecha}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="prod-price">${fmt$(v.saldo)}</div>
+          <div class="prod-meta">de ${fmt$(v.precio_venta)}</div>
+        </div>
+      </div>
+      <div class="prod-actions">
+        <button class="btn btn-primary btn-sm" onclick="abrirPago('${v.id_venta}', ${v.saldo}, '${escape(v.cliente)}')">+ Registrar pago</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function abrirPago(id, saldo, cliente) {
+  modalOpen('Registrar pago', `
+    <div class="card glow"><div class="prod-name">${cliente}</div><div class="prod-meta">Saldo actual: <b style="color:var(--orange)">${fmt$(saldo)}</b></div></div>
+    <div class="field"><label>Monto</label><input type="number" id="pMonto" placeholder="0" max="${saldo}"></div>
+    <div class="field"><label>Método</label><select id="pMetodo"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select></div>
+    <button class="btn btn-primary btn-block" id="pSave">Confirmar</button>
+  `);
+  $('#pSave').onclick = async () => {
+    const monto = Number($('#pMonto').value) || 0;
+    if (monto <= 0) return toast('Monto inválido', 'err');
+    const r = await api('venta_pagar', { id_venta: id, monto, metodo: $('#pMetodo').value });
+    if (r.ok) { toast(r.saldo > 0 ? 'Pago registrado · saldo: '+fmt$(r.saldo) : '✓ Saldado', 'ok'); modalClose(); loadPagos(); }
+    else toast(r.error, 'err');
+  };
+}
+
+// ============================================================
+// USUARIOS (admin)
+// ============================================================
+async function abrirUsuarios() {
+  const r = await api('usuarios_list');
+  if (!r.ok) return toast(r.error, 'err');
+  modalOpen('Usuarios', `
+    <div id="usrLista">${r.data.map(u => `
+      <div class="li">
+        <div class="li-icon orange">${escape(u.usuario.charAt(0).toUpperCase())}</div>
+        <div class="li-body">
+          <div class="li-title">${escape(u.nombre)} · <span class="badge badge-${u.rol==='admin'?'orange':'vend'}">${u.rol}</span></div>
+          <div class="li-sub">@${escape(u.usuario)} · ${u.activo ? '✓ activo' : '✗ inactivo'}</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="toggleUsuario(${u._row})">${u.activo?'Desactivar':'Activar'}</button>
+      </div>
+    `).join('')}</div>
+    <button class="btn btn-primary btn-block" id="usrAdd" style="margin-top:14px;">+ Nuevo usuario</button>
+  `);
+  $('#usrAdd').onclick = () => {
+    modalOpen('Nuevo usuario', `
+      <div class="field"><label>Usuario</label><input type="text" id="nuUser"></div>
+      <div class="field"><label>Nombre completo</label><input type="text" id="nuNombre"></div>
+      <div class="field"><label>Contraseña</label><input type="password" id="nuPass"></div>
+      <div class="field"><label>Rol</label><select id="nuRol"><option value="vendedor">Vendedor</option><option value="admin">Admin</option></select></div>
+      <button class="btn btn-primary btn-block" id="nuSave">Crear</button>
+    `);
+    $('#nuSave').onclick = async () => {
+      const data = { usuario: $('#nuUser').value.trim(), nombre: $('#nuNombre').value.trim(), password: $('#nuPass').value, rol: $('#nuRol').value };
+      if (!data.usuario || !data.password) return toast('Faltan datos', 'err');
+      const r = await api('usuario_add', data);
+      if (r.ok) { toast('Usuario creado', 'ok'); modalClose(); }
+      else toast(r.error, 'err');
+    };
+  };
+}
+
+async function toggleUsuario(row) {
+  const r = await api('usuario_toggle', { _row: row });
+  if (r.ok) { toast('Actualizado', 'ok'); abrirUsuarios(); }
+  else toast(r.error, 'err');
+}
+
+// ============================================================
+// CONFIGURACIÓN (admin)
+// ============================================================
+async function abrirConfig() {
+  const r = await api('config_get');
+  if (!r.ok) return toast(r.error, 'err');
+  const c = r.data || {};
+  modalOpen('⚙️ Configuración', `
+    <div class="divider"><span class="tx">Negocio</span><span class="ln"></span></div>
+    <div class="field">
+      <label>Nombre del negocio</label>
+      <input type="text" id="cfgNombre" value="${escape(c.nombre_negocio||'VL TECNO')}">
+    </div>
+    <div class="field">
+      <label>WhatsApp (con código país)</label>
+      <input type="text" id="cfgWhats" value="${escape(c.whatsapp||'')}" placeholder="5491112345678">
+    </div>
+    <div class="field">
+      <label>Dirección</label>
+      <input type="text" id="cfgDir" value="${escape(c.direccion||'')}">
+    </div>
+    <div class="field">
+      <label>Horario</label>
+      <input type="text" id="cfgHor" value="${escape(c.horario||'')}" placeholder="Lun a Vie 9-18hs">
+    </div>
+
+    <div class="divider"><span class="tx">Telegram</span><span class="ln"></span></div>
+    <div class="field">
+      <label>Bot Token</label>
+      <input type="text" id="cfgTgTok" value="${escape(c.telegram_token||'')}" placeholder="123456:ABC...">
+    </div>
+    <div class="field">
+      <label>Chat ID</label>
+      <input type="text" id="cfgTgChat" value="${escape(c.telegram_chat_id||'')}" placeholder="-100123456">
+    </div>
+    <button class="btn btn-ghost btn-sm btn-block" id="cfgTgTest" style="margin-bottom:14px;">Probar Telegram</button>
+
+    <button class="btn btn-primary btn-block" id="cfgSave">Guardar configuración</button>
+  `);
+  $('#cfgSave').onclick = async () => {
+    const config = {
+      nombre_negocio: $('#cfgNombre').value.trim(),
+      whatsapp: $('#cfgWhats').value.replace(/\D/g, ''),
+      direccion: $('#cfgDir').value.trim(),
+      horario: $('#cfgHor').value.trim(),
+      telegram_token: $('#cfgTgTok').value.trim(),
+      telegram_chat_id: $('#cfgTgChat').value.trim()
+    };
+    const r = await api('config_set', { config });
+    if (r.ok) { toast('✓ Configuración guardada', 'ok'); modalClose(); }
+    else toast(r.error, 'err');
+  };
+  $('#cfgTgTest').onclick = async () => {
+    // Guardar primero, luego probar
+    const config = {
+      telegram_token: $('#cfgTgTok').value.trim(),
+      telegram_chat_id: $('#cfgTgChat').value.trim()
+    };
+    if (!config.telegram_token || !config.telegram_chat_id) return toast('Faltan datos', 'err');
+    await api('config_set', { config });
+    // Disparar mensaje de prueba via dashboard (nada concreto: usamos un endpoint que envíe)
+    toast('Guardado. Hacé una venta de prueba para verificar.', 'ok');
+  };
+}
+
+// ============================================================
+// LEADS WEB (admin)
+// ============================================================
+async function abrirLeads() {
+  const r = await api('leads_list');
+  if (!r.ok) return toast(r.error, 'err');
+  const lista = r.data || [];
+  const html = lista.length === 0
+    ? '<div class="empty"><div class="t">Sin leads</div><div class="s">Cuando alguien complete el form de la landing aparece acá</div></div>'
+    : lista.map(l => `
+      <div class="prod">
+        <div class="prod-row">
+          <div>
+            <div class="prod-name">${escape(l.nombre)}</div>
+            <div class="prod-meta">📞 ${escape(l.tel)} · ${l.fecha}</div>
+            <div class="prod-meta">🎯 ${escape(l.interes)}${l.modelo_busca ? ' · busca: '+escape(l.modelo_busca):''}${l.modelo_tiene ? ' · tiene: '+escape(l.modelo_tiene):''}</div>
+            ${l.nota ? `<div class="prod-meta" style="margin-top:6px;color:var(--txt-2)">${escape(l.nota)}</div>` : ''}
+          </div>
+          <span class="badge badge-${l.estado==='Nuevo'?'orange':(l.estado==='Contactado'?'disp':'vend')}">${escape(l.estado)}</span>
+        </div>
+        <div class="prod-actions">
+          <a class="btn btn-sm" href="https://wa.me/${escape((l.tel||'').replace(/\\D/g,''))}" target="_blank">💬 WhatsApp</a>
+          ${l.estado === 'Nuevo' ? `<button class="btn btn-sm btn-ghost" onclick="marcarLead(${l._row}, 'Contactado')">✓ Contactado</button>` : ''}
+          ${l.estado !== 'Cerrado' ? `<button class="btn btn-sm btn-ghost" onclick="marcarLead(${l._row}, 'Cerrado')">Cerrar</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  modalOpen('🌐 Leads web', html);
+}
+
+async function marcarLead(row, estado) {
+  const r = await api('lead_estado', { _row: row, estado });
+  if (r.ok) { toast('Actualizado', 'ok'); abrirLeads(); }
+  else toast(r.error, 'err');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+if (loadSession()) showApp();
+else showLogin();
+</script>
+</body>
+</html>
